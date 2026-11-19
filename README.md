@@ -1,6 +1,16 @@
-﻿# dev_aiosut_ui
+﻿# AIOSut Urban Planning Decision-Support Tool
 
-AioSUT is a RCF-funded project about developing an AI-based optimization tool for city planning. In this repository reisdes the development code for the AioSUT tool's user interface.
+This repository contains the development code for the user interface of the **AI-based Optimisation Tool for Sustainable Urban Planning (AIOSut)**, a research project funded by the Research Council of Finland.
+
+The tool is designed to support urban planning decision-makers in exploring alternative planning scenarios, examining simulation-based indicators, and analysing the potential impacts of planning decisions.
+
+## Current Functionality
+The current prototype focuses on interactive visualisation and analysis of urban traffic simulation results. It supports:
+- Visualisation of traffic and environmental indicators, including vehicle emissions, air quality-related data, and noise.
+- Exploration and comparison of predefined planning scenarios, including baseline and optimised configurations.
+- Analysis of simulation results at different spatial resolutions, using road-network edges or polygon-based cells.
+- Interactive exploration of results at different temporal resolutions.
+- Processing and aggregation of SUMO simulation outputs for subsequent analysis.
 
 ## User Guide
 
