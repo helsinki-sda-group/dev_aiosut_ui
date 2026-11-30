@@ -16,7 +16,7 @@ The current prototype focuses on interactive visualisation and analysis of urban
 
 Run the visualization with the existing edge-based air-quality view using
 `python -m new_app --edge` (also the default), or with polygon cell results from
-`emission_results_cells.csv` and `AQ_grid.geojson` using `python -m new_app --cell`.
+`emission_results_cells.csv` and `AQ_grid.geojson` using `python -m new_app --cell`. Check `commands.sh` for more examples of commands.
 
 1. Install the following pre-requisites:
    - **Python**: Download the latest Python from [Python's official website](https://www.python.org/downloads/). Pip is recommended as the package installer.
@@ -113,7 +113,24 @@ This writes `emission_results_res1min.csv.gz` and `edge_noise_results_res1min.cs
 
 Additionally, the file `emission_results_cells.csv` will be generated, using `AQ_grid.geojson` file with cell borders in a parent folder.
 
-> **Note**. Processing of `emission_results.xml` can take a long time (dozens of minutes) for a large number of cars or a long simulation period. 
+To visualize precomputed Enfuser concentrations, place
+`concentration_results_cells.csv` in the scenario result folder and run:
+
+```shell
+python -m new_app --cell --concentration
+```
+
+The concentration file uses its `time` timestamps at one-minute resolution and
+the `cnc_PM2_5`, `cnc_PM10`, and `cnc_NO2_gas` columns. The UI displays these as
+PM2.5, PM10, and NO2 in µg/m³ and uses the same `AQ_grid.geojson` lookup as the
+cell-emissions mode. Concentrations are averaged, rather than summed, when a
+coarser temporal resolution is selected.
+
+> **Note 1**. Processing of `emission_results.xml` can take a long time (dozens of minutes) for a large number of cars or a long simulation period. 
+
+> **Note 2**. If there is an error `pyproj.exceptions.CRSError: Invalid projection: UTM: (Internal Proj Error: proj_create: unrecognized format / unknown name)`, check `projParameter` of `<location>` tag of `net.xml` file. Modify as: `projParameter="+proj=utm +zone=35 +ellps=WGS84 +datum=WGS84 +units=m +no_defs"` 
+
+> **Note 3**. For generating `emission_results_cells.csv` for non-default `sumo-net-path` and `sumo-xml-folder`, please specify `--aq-grid-path` path to  `AQ_grid.geojson`. By default, CLI checks for it in `sumo-xml-folder` and its parent folder.
 
 #### Expected folder structure
 
