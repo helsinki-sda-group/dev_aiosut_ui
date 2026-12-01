@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIOSut User Guide</title>
+  <style>
+    :root {
+      --primary: #163a5f;
+      --primary-light: #24578a;
+      --accent: #0f766e;
+      --accent-soft: #eef7f6;
+      --warn-bg: #fff8eb;
+      --warn-border: #d97706;
+      --note-bg: #f0f6fc;
+      --note-border: #2563eb;
+      --text: #1e293b;
+      --muted: #526071;
+      --border: #d9e2ec;
+      --surface: #f8fafc;
+      --bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--text);
+      background: #f1f5f9;
+    }
+
+    .page-shell {
+      display: flex;
+      max-width: 1240px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Sidebar TOC (Screen only) */
+    .sidebar {
+      width: 270px;
+      flex: 0 0 270px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 20px;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+    }
+
+    .sidebar-brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-title {
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--primary);
+      margin: 0 0 18px 0;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar .toc ul {
+      list-style: none;
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .sidebar .toc ul ul {
+      padding-left: 14px;
+      margin-top: 4px;
+      border-left: 2px solid var(--border);
+    }
+
+    .sidebar .toc li {
+      margin: 6px 0;
+      line-height: 1.35;
+    }
+
+    .sidebar .toc a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      display: block;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .sidebar .toc a:hover {
+      color: var(--primary);
+      background: var(--surface);
+    }
+
+    .sidebar-actions {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .print-btn {
+      width: 100%;
+      padding: 9px 14px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      background: var(--primary-light);
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      padding: 44px 56px 64px 56px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Cover Banner */
+    .doc-cover {
+      background: linear-gradient(135deg, #163a5f 0%, #0f5c6e 100%);
+      color: #ffffff;
+      padding: 34px 38px;
+      border-radius: 12px;
+      margin-bottom: 32px;
+    }
+
+    .doc-cover .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #a7f3d0;
+      margin-bottom: 8px;
+    }
+
+    .doc-cover h1 {
+      color: #ffffff;
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 0 0 10px 0;
+      border: none;
+      padding: 0;
+    }
+
+    .doc-cover .subtitle {
+      font-size: 15.5px;
+      color: #e2e8f0;
+      margin: 0 0 18px 0;
+      max-width: 680px;
+    }
+
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .doc-meta span {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #f8fafc;
+    }
+
+    /* Print TOC (hidden on screen, shown in PDF) */
+    .print-toc {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 24px;
+      margin-bottom: 24px;
+    }
+
+    .print-toc h2 {
+      margin-top: 0;
+      font-size: 16px;
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .print-toc .toc ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+      columns: 2;
+      column-gap: 28px;
+    }
+
+    .print-toc .toc ul ul {
+      columns: 1;
+      padding-left: 16px;
+    }
+
+    .print-toc .toc li {
+      margin: 3px 0;
+      font-size: 13px;
+      break-inside: avoid;
+    }
+
+    .print-toc .toc a {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      color: var(--primary);
+      font-weight: 700;
+      line-height: 1.3;
+      scroll-margin-top: 20px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-top: 38px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h3 {
+      font-size: 17.5px;
+      margin-top: 26px;
+      margin-bottom: 10px;
+      color: #1e4b75;
+    }
+
+    h4 {
+      font-size: 15.5px;
+      margin-top: 18px;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    p {
+      margin: 0 0 13px 0;
+    }
+
+    ul, ol {
+      margin: 0 0 14px 0;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    a {
+      color: var(--primary-light);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: #eef2f6;
+      color: #0f2942;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 18px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.5;
+      margin: 14px 0 18px 0;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 30px 0;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px 0;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--primary);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface);
+    }
+
+    /* Callouts (from blockquotes) */
+    blockquote {
+      margin: 16px 0 20px 0;
+      padding: 13px 18px;
+      background: var(--note-bg);
+      border-left: 4px solid var(--note-border);
+      border-radius: 0 8px 8px 0;
+      color: #1e3a5f;
+    }
+
+    blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    blockquote.callout-tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      color: #134e4a;
+    }
+
+    blockquote.callout-note {
+      background: var(--note-bg);
+      border-left-color: var(--note-border);
+      color: #1e3a5f;
+    }
+
+    blockquote.callout-important,
+    blockquote.callout-warning {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    /* Figures / Screenshots */
+    figure.screenshot {
+      margin: 20px 0 26px 0;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    figure.screenshot img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    figure.screenshot figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .page-shell {
+        display: block;
+      }
+      .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .content {
+        padding: 28px 22px 48px 22px;
+      }
+    }
+
+    /* Print / PDF Styles */
+    @page {
+      size: A4;
+      margin: 18mm 15mm 20mm 15mm;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        font-size: 10pt;
+        line-height: 1.46;
+      }
+
+      .page-shell {
+        display: block;
+        max-width: none;
+      }
+
+      .sidebar {
+        display: none !important;
+      }
+
+      .print-toc {
+        display: block;
+        padding: 14px 20px;
+        margin-bottom: 18px;
+      }
+
+      .content {
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .doc-cover {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 20px 24px;
+        margin-bottom: 14px;
+      }
+
+      .doc-cover h1 {
+        font-size: 20pt;
+      }
+
+      .doc-cover .subtitle {
+        font-size: 10pt;
+        margin-bottom: 12px;
+      }
+
+      h2 {
+        font-size: 14pt;
+        margin-top: 18px;
+        margin-bottom: 10px;
+        padding-bottom: 5px;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      h3 {
+        font-size: 11.5pt;
+        margin-top: 14px;
+        margin-bottom: 7px;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      h4 {
+        font-size: 10.2pt;
+        margin-top: 12px;
+        margin-bottom: 5px;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+
+      p {
+        margin-bottom: 9px;
+      }
+
+      ul, ol {
+        margin-bottom: 10px;
+      }
+
+      hr {
+        margin: 16px 0;
+      }
+
+      table, blockquote, pre, figure.screenshot {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      th, blockquote, tbody tr:nth-child(even) {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      figure.screenshot {
+        margin: 10px 0 13px 0;
+        padding: 7px;
+      }
+
+      figure.screenshot img {
+        max-height: 118mm;
+        width: auto;
+        max-width: 100%;
+        object-fit: contain;
+      }
+
+      figure.screenshot figcaption {
+        margin-top: 6px;
+        font-size: 8.8pt;
+      }
+
+      table {
+        font-size: 8.8pt;
+        margin: 10px 0 14px 0;
+      }
+
+      th {
+        padding: 6px 9px;
+      }
+
+      td {
+        padding: 5px 9px;
+      }
+
+      blockquote {
+        margin: 10px 0 13px 0;
+        padding: 9px 13px;
+      }
+
+      a {
+        color: var(--primary);
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">AIOSut User Guide</div>
+      <div class="sidebar-title">Contents</div>
+      <div class="toc">
+<ul>
+<li><a href="#1-welcome-to-aiosut">1. Welcome to AIOSut</a><ul>
+<li><a href="#key-concepts">Key Concepts</a></li>
+</ul>
+</li>
+<li><a href="#2-interface-overview">2. Interface Overview</a><ul>
+<li><a href="#built-in-help-buttons">Built-in Help Buttons</a></li>
+</ul>
+</li>
+<li><a href="#3-step-1-configuring-a-scenario">3. Step 1: Configuring a Scenario</a><ul>
+<li><a href="#scenario-dropdowns">Scenario Dropdowns</a></li>
+<li><a href="#setting-optimisation-priorities">Setting Optimisation Priorities</a></li>
+<li><a href="#why-the-simulate-button-is-disabled">Why the Simulate Button is Disabled</a></li>
+</ul>
+</li>
+<li><a href="#4-step-2-exploring-results-by-tab">4. Step 2: Exploring Results by Tab</a><ul>
+<li><a href="#41-summary-tab">4.1 Summary Tab</a></li>
+<li><a href="#42-traffic-tab">4.2 Traffic Tab</a></li>
+<li><a href="#43-air-quality-tab">4.3 Air Quality Tab</a></li>
+<li><a href="#44-livability-tab">4.4 Livability Tab</a></li>
+</ul>
+</li>
+<li><a href="#5-working-with-interactive-maps-charts">5. Working with Interactive Maps &amp; Charts</a></li>
+<li><a href="#6-quick-reference-glossary">6. Quick Reference &amp; Glossary</a><ul>
+<li><a href="#variables-units-aggregation-summary">Variables, Units &amp; Aggregation Summary</a></li>
+<li><a href="#appendix-launch-modes-for-local-use">Appendix: Launch Modes (For Local Use)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+      <div class="sidebar-actions">
+        <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="doc-cover">
+        <div class="eyebrow">User Documentation &middot; Urban Planning Decision-Support Tool</div>
+        <h1>AIOSut User Guide</h1>
+        <p class="subtitle">A practical guide for urban planners to explore simulated traffic, noise, and air quality scenarios in the AI-based Optimisation Tool for Sustainable Urban Planning (AIOSut).</p>
+        <div class="doc-meta">
+          <span>Audience: Urban Planners &amp; Decision-Makers</span>
+          <span>Example Case: Vihdintie, Helsinki</span>
+          <span>Research Council of Finland (AIOSut)</span>
+        </div>
+      </header>
+
+      <nav class="print-toc">
+        <h2>Contents</h2>
+        <div class="toc">
+<ul>
+<li><a href="#1-welcome-to-aiosut">1. Welcome to AIOSut</a><ul>
+<li><a href="#key-concepts">Key Concepts</a></li>
+</ul>
+</li>
+<li><a href="#2-interface-overview">2. Interface Overview</a><ul>
+<li><a href="#built-in-help-buttons">Built-in Help Buttons</a></li>
+</ul>
+</li>
+<li><a href="#3-step-1-configuring-a-scenario">3. Step 1: Configuring a Scenario</a><ul>
+<li><a href="#scenario-dropdowns">Scenario Dropdowns</a></li>
+<li><a href="#setting-optimisation-priorities">Setting Optimisation Priorities</a></li>
+<li><a href="#why-the-simulate-button-is-disabled">Why the Simulate Button is Disabled</a></li>
+</ul>
+</li>
+<li><a href="#4-step-2-exploring-results-by-tab">4. Step 2: Exploring Results by Tab</a><ul>
+<li><a href="#41-summary-tab">4.1 Summary Tab</a></li>
+<li><a href="#42-traffic-tab">4.2 Traffic Tab</a></li>
+<li><a href="#43-air-quality-tab">4.3 Air Quality Tab</a></li>
+<li><a href="#44-livability-tab">4.4 Livability Tab</a></li>
+</ul>
+</li>
+<li><a href="#5-working-with-interactive-maps-charts">5. Working with Interactive Maps &amp; Charts</a></li>
+<li><a href="#6-quick-reference-glossary">6. Quick Reference &amp; Glossary</a><ul>
+<li><a href="#variables-units-aggregation-summary">Variables, Units &amp; Aggregation Summary</a></li>
+<li><a href="#appendix-launch-modes-for-local-use">Appendix: Launch Modes (For Local Use)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+
+      </nav>
+
+      <hr />
+<h2 id="1-welcome-to-aiosut">1. Welcome to AIOSut</h2>
+<p><strong>AIOSut</strong> (<em>AI-based Optimisation Tool for Sustainable Urban Planning</em>) is a visual decision-support prototype funded by the Research Council of Finland. It allows urban planners and decision-makers to explore simulated transport scenarios, compare current conditions against AI-optimised alternatives, and inspect how planning priorities affect traffic performance, road noise, and air quality—without needing any programming or AI background.</p>
+<h3 id="key-concepts">Key Concepts</h3>
+<p>Before exploring the interface, it helps to know three core terms used throughout the tool:</p>
+<ul>
+<li><strong>Scenario</strong> — A simulated 1-hour snapshot of a city district defined by <em>Season</em>, <em>Time of week</em>, <em>Area</em>, and <em>Demand</em>.</li>
+<li><strong>Baseline vs. Optimized</strong> — <em>Baseline</em> shows how the road network behaves before optimisation; <em>Optimized</em> shows the network after AI optimisation under your chosen planning priorities.</li>
+<li><strong>Priorities</strong> — Relative importance weights (from <code>0</code> to <code>1</code>) balancing competing planning goals, specifically <strong>Traffic</strong> efficiency versus <strong>Air quality</strong>.</li>
+</ul>
+<blockquote class="callout-important">
+<p><strong>Prototype Note:</strong> All optimisation scenarios in this version are precomputed from urban traffic (SUMO) and air-quality (Enfuser) simulations so results can be explored immediately in the browser. Some dropdown options and sections (such as live on-demand simulation) are visible as placeholders for upcoming releases.</p>
+</blockquote>
+<hr />
+<h2 id="2-interface-overview">2. Interface Overview</h2>
+<p>AIOSut is organised as a single scrolling page arranged in three main sections from top to bottom:</p>
+<ol>
+<li><strong>Project Header</strong> — Displays the application title and a <strong><code>Say what?</code></strong> button that expands a short project summary and link to the repository.</li>
+<li><strong>Simulation Parameters &amp; Priorities</strong> — Controls <em>which</em> urban scenario and priority trade-off you are examining.</li>
+<li><strong>Results &amp; Filters</strong> — Four objective tabs (<strong>Summary</strong>, <strong>Traffic</strong>, <strong>Air quality</strong>, <strong>Livability</strong>), a context-sensitive <strong>Filters</strong> bar, and interactive maps and charts.</li>
+</ol>
+<figure class="screenshot"><img alt="AIOSut main header, simulation parameters, priority sliders, and results tabs for Vihdintie" src="images/01_header_and_parameters.png" /><figcaption>AIOSut main header, simulation parameters, priority sliders, and results tabs for Vihdintie</figcaption></figure>
+<h3 id="built-in-help-buttons">Built-in Help Buttons</h3>
+<p>Every major section includes a grey help button on the right-hand side. Clicking a button toggles a brief plain-language explanation card right beneath the heading:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Section</th>
+<th>What it explains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Say what?</code></strong></td>
+<td>Top Header</td>
+<td>Overview of the AIOSut research project and goals.</td>
+</tr>
+<tr>
+<td><strong><code>What do these do?</code></strong></td>
+<td>Simulation parameters</td>
+<td>Meaning of Season, Time of week, Area, Demand, and Priorities.</td>
+</tr>
+<tr>
+<td><strong><code>Explain, please!</code></strong></td>
+<td>Results</td>
+<td>Difference between the <em>Summary</em> tab and individual objective tabs.</td>
+</tr>
+<tr>
+<td><strong><code>Hold on a minute!</code></strong></td>
+<td>Filters</td>
+<td>How <em>Situation</em>, <em>Variable</em>, <em>Temporal resolution</em>, and <em>Temporal aggregation</em> work.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-step-1-configuring-a-scenario">3. Step 1: Configuring a Scenario</h2>
+<p>Use the <strong>Simulation parameters</strong> section at the top of the page to choose the city scenario you want to analyse.</p>
+<h3 id="scenario-dropdowns">Scenario Dropdowns</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Purpose</th>
+<th>Available in Current Prototype</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Season</strong></td>
+<td>Sets seasonal weather and travel conditions.</td>
+<td><strong>Autumn (Sept-Oct)</strong> <em>(Spring, Summer, and Winter are greyed out)</em></td>
+</tr>
+<tr>
+<td><strong>Time of week</strong></td>
+<td>Selects typical commuting vs. leisure travel patterns.</td>
+<td><strong>Weekday</strong> <em>(Weekend is greyed out)</em></td>
+</tr>
+<tr>
+<td><strong>Area</strong></td>
+<td>Chooses the Helsinki study district to inspect.</td>
+<td><strong>Vihdintie</strong> (default) and <strong>Kamppi</strong> <em>(Arabia and Jätkäsaari are greyed out)</em></td>
+</tr>
+<tr>
+<td><strong>Demand</strong></td>
+<td>Scales total travel volume (<em>Low</em> = −20%, <em>Regular</em> = historical projection, <em>High</em> = +20%).</td>
+<td><strong>Regular</strong> <em>(Low and High are greyed out)</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="setting-optimisation-priorities">Setting Optimisation Priorities</h3>
+<p>Below the dropdowns, the <strong>Priorities</strong> sliders control the trade-off between <strong>Traffic</strong> and <strong>Air quality</strong> for <em>Optimized</em> results:</p>
+<ul>
+<li>The two sliders are <strong>coupled</strong> and always sum to <strong>1.0</strong> (<code>0</code>, <code>0.3</code>, <code>0.5</code>, <code>0.7</code>, <code>1</code>). Moving <strong>Traffic</strong> automatically moves <strong>Air quality</strong> to the complementary value (for example, <code>Traffic = 0.3</code> sets <code>Air quality = 0.7</code>).</li>
+<li><strong>Dark labels</strong> indicate precomputed priority combinations available for the selected area. <strong>Greyed-out labels</strong> indicate combinations that do not yet have precomputed data; if you click a greyed-out value, the slider automatically snaps to the nearest available weight.</li>
+</ul>
+<h4 id="optional-livability-priority-slider">Optional Livability Priority Slider</h4>
+<p>When the tool is launched with the Livability indicator display enabled, a third <strong>read-only</strong> slider for <strong>Livability</strong> appears underneath <em>Air quality</em>:</p>
+<figure class="screenshot"><img alt="Priorities section showing the read-only Livability slider synchronized with Air quality" src="images/02_priorities_show_liv.png" /><figcaption>Priorities section showing the read-only Livability slider synchronized with Air quality</figcaption></figure>
+<p>In the current version, livability is derived directly from the Air Quality indicator, so the Livability slider mirrors the Air quality value automatically. Hovering over the <strong><code>?</code></strong> icon next to <em>Livability</em> displays this explanation.</p>
+<h3 id="why-the-simulate-button-is-disabled">Why the <code>Simulate</code> Button is Disabled</h3>
+<p>Beneath the priority sliders sits a grey <strong><code>Simulate</code></strong> button accompanied by a <strong><code>?</code></strong> help icon. Because optimisation outputs are currently precomputed, clicking <em>Simulate</em> is not required—simply choose your scenario and priority weights, then proceed directly to the <strong>Results</strong> tabs below. Hovering over the <strong><code>?</code></strong> icon confirms that interactive on-demand simulation is planned for a future release.</p>
+<hr />
+<h2 id="4-step-2-exploring-results-by-tab">4. Step 2: Exploring Results by Tab</h2>
+<p>The <strong>Results</strong> section is divided into four tabs: <strong>Summary</strong>, <strong>Traffic</strong>, <strong>Air quality</strong>, and <strong>Livability</strong>. Clicking any tab loads its view automatically; a blurred loading spinner appears briefly while data is prepared.</p>
+<hr />
+<h3 id="41-summary-tab">4.1 Summary Tab</h3>
+<p>The <strong>Summary</strong> tab provides a high-level <strong>"before vs. after"</strong> comparison between the <strong>Baseline</strong> and <strong>Optimized</strong> situations across the entire simulated hour for your chosen area and priorities. No extra filter selections are required.</p>
+<figure class="screenshot"><img alt="Summary tab comparing Baseline and Optimized outcomes for Vihdintie" src="images/03_summary_tab.png" /><figcaption>Summary tab comparing Baseline and Optimized outcomes for Vihdintie</figcaption></figure>
+<p>The tab displays three grouped horizontal bar charts:</p>
+<ol>
+<li><strong>Mobility mode distribution</strong> (<code># of vehicles</code>) — Compares total simulated vehicle trips per mobility mode between <em>Baseline</em> and <em>Optimized</em>.</li>
+<li><strong>Average travel time</strong> (<code>seconds</code>) — Compares the mean duration of completed trips per mobility mode. Shorter bars indicate faster journeys.</li>
+<li><strong>Respirable particles</strong> (<code>µg</code>) — Compares total network-wide particulate emissions (<code>PMx</code>) across the simulated hour. Shorter bars indicate lower emissions.</li>
+</ol>
+<blockquote class="callout-note">
+<p><strong>Note:</strong> The <em>"Summary WIP!"</em> label at the top indicates that additional high-level indicators (such as livability KPIs and expanded mode breakdowns) are planned for upcoming iterations. In the current Vihdintie dataset, simulated passenger vehicles appear under the label <code>DEFAULT_VEHTYPE</code>; multi-mode datasets display separate bars and lines for each transport mode.</p>
+</blockquote>
+<hr />
+<h3 id="42-traffic-tab">4.2 Traffic Tab</h3>
+<p>The <strong>Traffic</strong> tab lets you inspect traffic volumes, speeds, travel delays, and road noise in detail. Selecting the tab reveals the <strong>Filters</strong> bar above the charts:</p>
+<ul>
+<li><strong>Situation</strong> — Choose <strong>Baseline</strong> or <strong>Optimized</strong>.</li>
+<li><strong>Variable</strong> — Choose one of five traffic indicators (see table below).</li>
+<li><strong>Temporal resolution</strong> — Controls how finely the 1-hour simulation is binned over time:<ul>
+<li><strong>Minutes</strong> (60 bins, 1-minute intervals)</li>
+<li><strong>Quarters</strong> (4 bins, 15-minute intervals)</li>
+<li><strong>Half an hours</strong> (2 bins, 30-minute intervals)</li>
+<li><strong>Hours</strong> (1 bin, full 60-minute interval)</li>
+</ul>
+</li>
+<li><strong>Temporal aggregation</strong> — Controls how data inside each time bin is combined: <strong>Average</strong> (mean) or <strong>Sum</strong> (total).</li>
+<li><strong><code>Visualize</code> button</strong> — After changing any filter dropdown (or changing the scenario parameters above), click <strong><code>Visualize</code></strong> to update the maps and charts.</li>
+</ul>
+<blockquote class="callout-tip">
+<p><strong>Tip:</strong> When <strong>Travel time</strong> or <strong>Lost time</strong> is selected, the <em>Temporal resolution</em> and <em>Temporal aggregation</em> dropdowns disappear automatically because trip durations are summarised across the entire simulation hour rather than minute-by-minute.</p>
+</blockquote>
+<h4 id="available-traffic-variables">Available Traffic Variables</h4>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Unit</th>
+<th>Visualisations Shown</th>
+<th>Aggregation Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mobility flow</strong></td>
+<td><code># of vehicles</code></td>
+<td>Animated density heatmap + Time-series chart</td>
+<td>Supports both <em>Average</em> and <em>Sum</em>.</td>
+</tr>
+<tr>
+<td><strong>Speed</strong></td>
+<td><code>m/s</code></td>
+<td>Animated density heatmap + Per-mode average bar chart + Time-series chart</td>
+<td>Speed is always averaged over time (never summed).</td>
+</tr>
+<tr>
+<td><strong>Travel time</strong></td>
+<td><code>seconds</code></td>
+<td>Trip distribution histogram + Per-mode average bar chart</td>
+<td>Whole-simulation trip summary; excludes undeparted trips.</td>
+</tr>
+<tr>
+<td><strong>Lost time</strong></td>
+<td><code>seconds</code></td>
+<td>Trip distribution histogram + Per-mode average bar chart</td>
+<td>Delay relative to free-flow speed; whole-simulation summary.</td>
+</tr>
+<tr>
+<td><strong>Noise</strong></td>
+<td><code>dB</code></td>
+<td>Animated density heatmap + Per-mode average bar chart + Time-series chart</td>
+<td>Computed per road edge using Harmonoise; averaged over time.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="example-1-mobility-flow-spatial-map-time-series">Example 1: Mobility Flow (Spatial Map &amp; Time Series)</h4>
+<p>The <strong>Mobility flow</strong> view highlights where traffic concentrates across the road network at each time step (brighter/warmer colours indicate higher vehicle counts), paired with a time-series chart below tracking active vehicles across the hour:</p>
+<figure class="screenshot"><img alt="Traffic tab showing Filters bar and animated Mobility flow heatmap for Vihdintie" src="images/04_traffic_flow_map.png" /><figcaption>Traffic tab showing Filters bar and animated Mobility flow heatmap for Vihdintie</figcaption></figure>
+<figure class="screenshot"><img alt="Mobility mode time-series chart below the Mobility flow heatmap" src="images/04b_traffic_flow_timeseries.png" /><figcaption>Mobility mode time-series chart below the Mobility flow heatmap</figcaption></figure>
+<h4 id="example-2-travel-time-lost-time-trip-distributions">Example 2: Travel Time &amp; Lost Time (Trip Distributions)</h4>
+<p>Selecting <strong>Travel time</strong> or <strong>Lost time</strong> and clicking <strong><code>Visualize</code></strong> switches to a trip-level view showing:</p>
+<ol>
+<li>An overlaid <strong>Histogram</strong> illustrating how trip durations (or delays) are distributed across all completed trips—useful for spotting long congestion tails.</li>
+<li>A horizontal <strong>Average bar chart</strong> summarising the mean duration per mobility mode.</li>
+</ol>
+<figure class="screenshot"><img alt="Traffic tab showing Travel time histogram and per-mode average bar chart" src="images/05_traffic_travel_time.png" /><figcaption>Traffic tab showing Travel time histogram and per-mode average bar chart</figcaption></figure>
+<h4 id="example-3-road-noise-and-speed">Example 3: Road Noise (and Speed)</h4>
+<p>Selecting <strong>Noise</strong> (or <strong>Speed</strong>) displays three coordinated visuals: an animated OpenStreetMap density heatmap, a horizontal average bar chart per mobility mode, and a time-series chart over the simulated hour.</p>
+<figure class="screenshot"><img alt="Traffic tab showing Noise heatmap in decibels and per-mode average noise chart" src="images/06_traffic_noise.png" /><figcaption>Traffic tab showing Noise heatmap in decibels and per-mode average noise chart</figcaption></figure>
+<blockquote class="callout-note">
+<p><strong>Note on <code>Location: Network</code> and <code>Reset location</code>:</strong> Beneath the <em>Speed</em>, <em>Noise</em>, and road-edge <em>Air quality</em> maps, you will see <code>Location: Network</code> and a <code>Reset location</code> button. These prepare the interface for single-road click-to-drilldown filtering in a future version; currently all charts display network-wide values.</p>
+</blockquote>
+<hr />
+<h3 id="43-air-quality-tab">4.3 Air Quality Tab</h3>
+<p>The <strong>Air quality</strong> tab examines transport-related air pollution across the study district. Depending on how the AIOSut session is configured, the Air quality tab operates in one of <strong>three spatial display modes</strong>:</p>
+<ol>
+<li><strong>Road-edge Emissions (default)</strong> — Shows tailpipe emissions mapped directly onto road segments.</li>
+<li><strong>Grid-cell Emissions</strong> — Aggregates road emissions onto a square spatial grid covering the district.</li>
+<li><strong>Grid-cell Ambient Concentrations (Enfuser)</strong> — Displays modelled outdoor air pollutant concentrations (<code>PM2.5</code>, <code>PM10</code>, <code>NO2</code>) in <code>µg/m³</code> across the spatial grid.</li>
+</ol>
+<h4 id="mode-a-road-edge-emissions-default-view">Mode A: Road-Edge Emissions (Default View)</h4>
+<p>In road-edge mode, you can inspect five vehicle emission pollutants: <strong>Carbon monoxide</strong> (<code>mg</code>), <strong>Carbon dioxide</strong> (<code>mg</code>), <strong>Hydrocarbon</strong> (<code>mg</code>), <strong>Nitrogen oxides</strong> (<code>mg</code>), and <strong>Respirable particles</strong> (<code>µg</code>). <em>(Fine particles is disabled in road-edge mode.)</em></p>
+<p>Clicking <strong><code>Visualize</code></strong> renders an animated road-network density heatmap followed by a per-mode average bar chart and a mobility time-series chart:</p>
+<figure class="screenshot"><img alt="Air quality tab in road-edge mode showing Nitrogen oxides heatmap for Vihdintie" src="images/07_aq_edge_map.png" /><figcaption>Air quality tab in road-edge mode showing Nitrogen oxides heatmap for Vihdintie</figcaption></figure>
+<figure class="screenshot"><img alt="Per-mode average bar chart and time series below the road-edge Air quality map" src="images/07b_aq_edge_charts.png" /><figcaption>Per-mode average bar chart and time series below the road-edge Air quality map</figcaption></figure>
+<h4 id="mode-b-grid-cell-emissions">Mode B: Grid-Cell Emissions</h4>
+<p>In grid-cell emissions mode, emissions are aggregated into polygon cells covering the Vihdintie district. Each cell is shaded on a <strong>green-to-red scale</strong> (green = lowest emissions, yellow = moderate, red = highest), accompanied by a <strong>fixed color legend</strong> to the right of the map so colours remain directly comparable as you scrub through time:</p>
+<figure class="screenshot"><img alt="Air quality tab in grid-cell emissions mode showing Nitrogen oxides over Vihdintie" src="images/08_aq_cell_emissions.png" /><figcaption>Air quality tab in grid-cell emissions mode showing Nitrogen oxides over Vihdintie</figcaption></figure>
+<h4 id="mode-c-grid-cell-ambient-concentrations-enfuser">Mode C: Grid-Cell Ambient Concentrations (Enfuser)</h4>
+<p>In concentration mode, the Air quality tab displays precomputed <strong>Enfuser</strong> ambient concentration layers across the same spatial grid in <strong>µg/m³</strong>:</p>
+<ul>
+<li><strong>PM2.5 (Fine particles)</strong> — <code>µg/m³</code></li>
+<li><strong>PM10 (Respirable particles)</strong> — <code>µg/m³</code></li>
+<li><strong>NO2 (Nitrogen oxides)</strong> — <code>µg/m³</code></li>
+</ul>
+<figure class="screenshot"><img alt="Air quality tab in Enfuser concentration mode showing PM2.5 concentrations in µg/m³ for Vihdintie" src="images/09_aq_cell_concentration.png" /><figcaption>Air quality tab in Enfuser concentration mode showing PM2.5 concentrations in µg/m³ for Vihdintie</figcaption></figure>
+<blockquote class="callout-important">
+<p><strong>Important:</strong> Because pollutant concentrations cannot meaningfully be summed across minutes, <strong>Temporal aggregation</strong> is automatically locked to <strong>Average</strong> in concentration mode. If a selected situation (for instance, <em>Optimized</em>) does not have a concentration file available yet, AIOSut displays a red notice beneath the <em>Visualize</em> button rather than an empty chart.</p>
+</blockquote>
+<hr />
+<h3 id="44-livability-tab">4.4 Livability Tab</h3>
+<p>The <strong>Livability</strong> tab displays livability indicators (such as residential relocation rate).</p>
+<!-- ![Livability tab showing the current work-in-progress state](images/10_livability_tab.png) -->
+
+<hr />
+<h2 id="5-working-with-interactive-maps-charts">5. Working with Interactive Maps &amp; Charts</h2>
+<p>Every map and chart in AIOSut is interactive (powered by Plotly):</p>
+<ul>
+<li><strong>Animate over time</strong> — Click the <strong>Play (<code>▶</code>)</strong> button beneath any heatmap to watch traffic, noise, or air quality evolve across the simulated hour, or click <strong>Pause (<code>❚❚</code>)</strong> to stop. Drag the <strong>Time (in minutes)</strong> slider to jump directly to a specific minute, quarter, or half-hour.</li>
+<li><strong>Inspect exact values</strong> — Hover your cursor over any road segment, grid cell, bar, histogram bin, or line point to read exact numerical values and units.</li>
+<li><strong>Zoom and pan</strong> — Scroll with your mouse wheel to zoom in/out on maps, click and drag to pan across the district, or drag a rectangle on bar/line charts to zoom into a specific range. Double-click any chart to reset the view.</li>
+<li><strong>Filter chart series</strong> — Click an item in a chart's legend to hide or show that series (for example, comparing only <em>Baseline</em> or a single mobility mode).</li>
+<li><strong>Export for reports</strong> — Hover near the top-right corner of any map or chart and click the <strong>camera icon (<code>Download plot as a png</code>)</strong> to save a high-resolution image for slides or planning memos.</li>
+</ul>
+<blockquote class="callout-tip">
+<p><strong>Tip for Grid-Cell Maps:</strong> At 1-minute temporal resolution, clicking <strong>Play (<code>▶</code>)</strong> steps smoothly through every third minute (plus the final minute) for responsive playback, while dragging the slider lets you inspect any individual minute directly.</p>
+</blockquote>
+<hr />
+<h2 id="6-quick-reference-glossary">6. Quick Reference &amp; Glossary</h2>
+<h3 id="variables-units-aggregation-summary">Variables, Units &amp; Aggregation Summary</h3>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Variable</th>
+<th>Unit</th>
+<th>Temporal Aggregation Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Summary</strong></td>
+<td>Mobility mode distribution</td>
+<td><code># of vehicles</code></td>
+<td>Total trips across the 1-hour simulation</td>
+</tr>
+<tr>
+<td><strong>Summary</strong></td>
+<td>Average travel time</td>
+<td><code>seconds</code></td>
+<td>Mean duration across completed trips</td>
+</tr>
+<tr>
+<td><strong>Summary</strong></td>
+<td>Respirable particles</td>
+<td><code>µg</code></td>
+<td>Total network emissions across the hour</td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>Mobility flow</td>
+<td><code># of vehicles</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>Speed</td>
+<td><code>m/s</code></td>
+<td>Always averaged</td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>Travel time</td>
+<td><code>seconds</code></td>
+<td>Whole-hour trip distribution &amp; mean</td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>Lost time</td>
+<td><code>seconds</code></td>
+<td>Whole-hour delay distribution &amp; mean</td>
+</tr>
+<tr>
+<td><strong>Traffic</strong></td>
+<td>Noise</td>
+<td><code>dB</code></td>
+<td>Always averaged (Harmonoise)</td>
+</tr>
+<tr>
+<td><strong>Air quality (Edge / Cell)</strong></td>
+<td>Carbon monoxide</td>
+<td><code>mg</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Edge / Cell)</strong></td>
+<td>Carbon dioxide</td>
+<td><code>mg</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Edge / Cell)</strong></td>
+<td>Hydrocarbon</td>
+<td><code>mg</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Edge / Cell)</strong></td>
+<td>Nitrogen oxides</td>
+<td><code>mg</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Edge / Cell)</strong></td>
+<td>Respirable particles</td>
+<td><code>µg</code></td>
+<td>Supports <em>Average</em> or <em>Sum</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Concentration)</strong></td>
+<td>PM2.5 (Fine particles)</td>
+<td><code>µg/m³</code></td>
+<td>Locked to <em>Average</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Concentration)</strong></td>
+<td>PM10 (Respirable particles)</td>
+<td><code>µg/m³</code></td>
+<td>Locked to <em>Average</em></td>
+</tr>
+<tr>
+<td><strong>Air quality (Concentration)</strong></td>
+<td>NO2 (Nitrogen oxides)</td>
+<td><code>µg/m³</code></td>
+<td>Locked to <em>Average</em></td>
+</tr>
+</tbody>
+</table>
+<h3 id="appendix-launch-modes-for-local-use">Appendix: Launch Modes (For Local Use)</h3>
+<p>If you are starting AIOSut locally from a terminal in the project folder, choose the launch command matching the air-quality view you want to demonstrate:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Command</th>
+<th>What It Enables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Road-edge view (default)</strong></td>
+<td><code>python -m new_app --edge</code></td>
+<td>Road-segment heatmaps for Traffic and Air quality emissions.</td>
+</tr>
+<tr>
+<td><strong>Grid-cell emissions</strong></td>
+<td><code>python -m new_app --cell</code></td>
+<td>Polygon grid-cell choropleth maps for Air quality emissions.</td>
+</tr>
+<tr>
+<td><strong>Grid-cell concentrations</strong></td>
+<td><code>python -m new_app --cell --concentration</code></td>
+<td>Enfuser ambient concentration maps (<code>PM2.5</code>, <code>PM10</code>, <code>NO2</code> in <code>µg/m³</code>).</td>
+</tr>
+<tr>
+<td><strong>Show Livability slider</strong></td>
+<td>Add <code>--show-liv</code> to any command above</td>
+<td>Displays the read-only <em>Livability</em> priority slider synced to Air quality.</td>
+</tr>
+</tbody>
+</table>
+<p>Once started, open the local URL printed in the terminal (typically <code>http://127.0.0.1:8050/</code>) in your web browser.</p>
+    </main>
+  </div>
+</body>
+</html>
